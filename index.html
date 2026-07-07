@@ -1,0 +1,214 @@
+﻿<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, minimum-scale=1, user-scalable=no"
+    />
+    <meta name="theme-color" content="#eaf9fa" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="VOCAT" />
+    <meta name="format-detection" content="telephone=no" />
+    <title>VOCAT</title>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="icon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <main class="app">
+        <section class="screen home-screen" id="homeView" aria-label="홈">
+          <button class="home-option" type="button" data-open-view="books" aria-label="단어장">
+            <span class="home-icon">
+              <img src="wordbook.png" alt="" />
+            </span>
+            <span class="home-label">단어장</span>
+          </button>
+
+          <button class="home-option" type="button" data-open-view="add" aria-label="단어장 추가">
+            <span class="home-icon">
+              <img src="plus.png" alt="" />
+            </span>
+            <span class="home-label">단어장 추가</span>
+          </button>
+
+          <button class="home-option" type="button" data-open-view="settings" aria-label="설정">
+            <span class="home-icon">
+              <img src="set.png" alt="" />
+            </span>
+            <span class="home-label">설정</span>
+          </button>
+        </section>
+
+        <section class="screen hidden" id="booksView" aria-label="단어장 목록">
+          <div class="book-list-frame">
+            <div class="book-list-head">
+              <button class="back-pill" type="button" data-go-home>뒤로</button>
+            </div>
+            <div class="empty-state" id="booksEmptyState">아직 만든 단어장이 없어요</div>
+            <ul class="book-list" id="bookList" aria-live="polite"></ul>
+          </div>
+        </section>
+
+        <section class="screen hidden" id="addView" aria-label="단어장 추가">
+          <div class="simple-frame">
+            <div class="book-list-head">
+              <button class="back-pill" type="button" data-go-home>뒤로</button>
+            </div>
+            <form id="bookForm" class="form-card">
+              <div class="kind-picker">
+                <div class="kind-options">
+                  <label class="kind-option">
+                    <input type="radio" name="bookKind" value="word" checked />
+                    <span>단어</span>
+                  </label>
+                  <label class="kind-option">
+                    <input type="radio" name="bookKind" value="expression" />
+                    <span>표현</span>
+                  </label>
+                </div>
+              </div>
+              <label>
+                <span>단어장 이름</span>
+                <input id="bookNameInput" type="text" placeholder="예: 수능 단어장" autocomplete="off" required />
+              </label>
+              <label>
+                <span>언어</span>
+                <input id="bookLanguageInput" type="text" placeholder="예: 영어" autocomplete="off" required />
+              </label>
+              <button class="primary-button" type="submit">저장</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="screen hidden" id="settingsView" aria-label="설정">
+          <div class="simple-frame">
+            <div class="book-list-head">
+              <button class="back-pill" type="button" data-go-home>뒤로</button>
+            </div>
+            <div class="empty-state">설정 기능은 아직 없어요</div>
+          </div>
+        </section>
+
+        <section class="screen hidden" id="detailView" aria-label="단어장 상세">
+          <div class="detail-frame">
+            <div class="detail-head">
+              <h2 class="book-title" id="detailTitle"></h2>
+              <div class="book-actions">
+                <button class="action-button search-button" id="searchToggleBtn" type="button" aria-label="단어 검색"></button>
+                <button class="action-button plus-button" id="addWordBtn" type="button" aria-label="단어 추가">+</button>
+              </div>
+            </div>
+
+            <div class="detail-toolbar hidden" id="posFilterPanel">
+              <select id="posFilterSelect" class="pos-filter-select" aria-label="품사 필터">
+                <option value="all">전체</option>
+                <option value="verb">동사</option>
+                <option value="adjective">형용사</option>
+                <option value="adverb">부사</option>
+                <option value="noun">명사</option>
+                <option value="preposition">전치사</option>
+                <option value="conjunction">접속사</option>
+                <option value="pronoun">대명사</option>
+              </select>
+            </div>
+
+            <div class="search-panel hidden" id="searchPanel">
+              <input id="wordSearchInput" type="search" placeholder="단어 검색" autocomplete="off" />
+            </div>
+
+            <div class="empty-state hidden" id="wordEmptyState">아직 단어가 없어요</div>
+            <ul class="word-list" id="wordList" aria-live="polite"></ul>
+          </div>
+        </section>
+      </main>
+
+      <div class="menu-popover hidden" id="bookMenu" role="menu" aria-label="단어장 메뉴">
+        <button type="button" data-menu-action="edit">수정</button>
+        <button type="button" data-menu-action="delete">삭제</button>
+      </div>
+
+      <div class="menu-popover hidden" id="wordMenu" role="menu" aria-label="단어 메뉴">
+        <button type="button" data-word-action="edit">수정</button>
+        <button type="button" data-word-action="delete">삭제</button>
+      </div>
+
+      <div class="modal hidden" id="wordModal" aria-hidden="true">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="wordModalTitle">
+          <div class="modal-head">
+            <h3 id="wordModalTitle">단어 추가</h3>
+            <button class="modal-close" type="button" id="closeWordModalBtn" aria-label="닫기">닫기</button>
+          </div>
+          <form id="wordForm" class="modal-form">
+            <label class="word-book-field hidden" id="wordBookField">
+              <span>단어장</span>
+              <select id="wordBookInput"></select>
+            </label>
+            <label class="word-pos-field hidden" id="wordPosField">
+              <span>품사</span>
+              <select id="wordPosInput">
+                <option value="">선택 안 함</option>
+                <option value="verb">동사</option>
+                <option value="adjective">형용사</option>
+                <option value="adverb">부사</option>
+                <option value="noun">명사</option>
+                <option value="preposition">전치사</option>
+                <option value="conjunction">접속사</option>
+                <option value="pronoun">대명사</option>
+              </select>
+            </label>
+            <label>
+              <span>단어</span>
+              <input id="wordTermInput" type="text" autocomplete="off" required />
+            </label>
+            <label>
+              <span>뜻</span>
+              <input id="wordMeaningInput" type="text" autocomplete="off" required />
+            </label>
+            <label>
+              <span>메모</span>
+              <textarea id="wordNoteInput" rows="3" autocomplete="off"></textarea>
+            </label>
+            <button class="primary-button" type="submit">저장</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <template id="bookTemplate">
+      <li class="book-item">
+        <button class="book-main" type="button">
+          <div class="book-copy">
+            <strong class="book-name"></strong>
+            <div class="book-meta">
+              <span class="book-language"></span>
+              <span class="book-divider">/</span>
+              <span class="book-count"></span>
+            </div>
+          </div>
+        </button>
+        <button class="more-button" type="button" aria-label="단어장 메뉴">⋯</button>
+      </li>
+    </template>
+
+    <template id="wordTemplate">
+      <li class="word-item">
+        <button class="word-main" type="button">
+          <div class="word-body">
+            <div class="word-term-line">
+              <strong class="word-term"></strong>
+              <span class="word-divider">|</span>
+              <span class="word-meaning"></span>
+            </div>
+            <p class="word-note"></p>
+          </div>
+        </button>
+      </li>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
